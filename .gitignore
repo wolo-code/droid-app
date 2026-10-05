@@ -13,3 +13,11 @@
 .externalNativeBuild
 .cxx
 /app/release/
+
+# Local .idea files
+/.idea/.gitignore
+/.idea/AndroidProjectSystem.xml
+/.idea/appInsightsSettings.xml
+/.idea/deploymentTargetSelector.xml
+/.idea/migrations.xml
+/.idea/runConfigurations.xml
