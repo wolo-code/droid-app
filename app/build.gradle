@@ -1,12 +1,26 @@
 apply plugin: 'com.android.application'
 
+// Local or CI upload credentials are optional for ordinary builds.
+def releaseSigning = [
+        storeFile: providers.environmentVariable('WOLO_SIGNING_STORE_FILE').orNull,
+        storePassword: providers.environmentVariable('WOLO_SIGNING_STORE_PASSWORD').orNull,
+        keyAlias: providers.environmentVariable('WOLO_SIGNING_KEY_ALIAS').orNull,
+        keyPassword: providers.environmentVariable('WOLO_SIGNING_KEY_PASSWORD').orNull,
+]
+def hasReleaseSigning = releaseSigning.values().every { it != null && !it.isEmpty() }
+if (!hasReleaseSigning && releaseSigning.values().any { it != null }) {
+    throw new GradleException('Set all four WOLO_SIGNING_* variables or leave them unset.')
+}
+
 android {
     signingConfigs {
-        release {
-            storeFile file('D:\\Wolo\\App\\Android\\KS\\Wolo.jks')
-            storePassword 'REMOVED_SIGNING_PASSWORD'
-            keyAlias 'key0'
-            keyPassword 'REMOVED_SIGNING_PASSWORD'
+        if (hasReleaseSigning) {
+            release {
+                storeFile = file(releaseSigning.storeFile)
+                storePassword = releaseSigning.storePassword
+                keyAlias = releaseSigning.keyAlias
+                keyPassword = releaseSigning.keyPassword
+            }
         }
     }
     compileSdk = 37
@@ -33,7 +47,9 @@ android {
         release {
             minifyEnabled true
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
-            signingConfig = signingConfigs.release
+            if (hasReleaseSigning) {
+                signingConfig = signingConfigs.release
+            }
         }
     }
 
